@@ -101,7 +101,6 @@ unsafe extern "C" {
     pub fn mq_get_paste_len() -> usize;
     pub fn mq_fill_paste_buffer(ptr: *mut u8);
     pub fn mq_clear_paste();
-    pub fn focus_canvas();
 }
 
 pub fn copy_to_clipboard(text: String) {
@@ -791,8 +790,6 @@ impl TextInput {
 
     // Now private - internal implementation only
     fn update_internal(&mut self) {
-
-
         // Skip all interaction if disabled
         if !self.enabled {
             self.active = false;
@@ -1150,7 +1147,11 @@ impl TextInput {
         } else {
             self.cursor_visible = false;
         }
-        // WASM async paste polling
+        self.paste_wasm32();
+    }
+
+    // WASM async paste polling
+    fn paste_wasm32(&mut self) {
         #[cfg(target_arch = "wasm32")]
         {
             if self.paste_requested {
